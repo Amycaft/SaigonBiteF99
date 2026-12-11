@@ -1,0 +1,64 @@
+{# Author: 524H0002 (AI-assisted) #}
+{% extends "base.html" %}
+{% block content %}
+<h1>Brands</h1>
+<table>
+  <tr><th>ID</th><th>Name</th><th>Action</th></tr>
+  {% for b in brands %}
+  <tr>
+    <td>{{ b.id }}</td>
+    <td>{{ b.name }}</td>
+    <td>
+      <form class="inline" method="post" action="{{ url_for('brand_rename', brand_id=b.id) }}">
+        <input type="text" name="name" value="{{ b.name }}">
+        <button type="submit">Rename</button>
+      </form>
+      <form class="inline" method="post" action="{{ url_for('brand_archive', brand_id=b.id) }}">
+        <button type="submit">Archive</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="3">No brands.</td></tr>
+  {% endfor %}
+</table>
+<form method="post" action="{{ url_for('brand_add') }}">
+  <label>New brand name <input type="text" name="name"></label>
+  <button type="submit">Add brand</button>
+</form>
+
+<h1>Menu items</h1>
+<table>
+  <tr><th>ID</th><th>Brand</th><th>Name</th><th>Price</th><th>Action</th></tr>
+  {% for i in items %}
+  <tr>
+    <td>{{ i.id }}</td>
+    <td>{{ i.brand_name }}</td>
+    <td>{{ i.name }}</td>
+    <td>{{ i.price | vnd }}</td>
+    <td>
+      <form class="inline" method="post" action="{{ url_for('item_update', item_id=i.id) }}">
+        <input type="text" name="name" value="{{ i.name }}">
+        <input type="text" name="price" value="{{ i.price }}" size="8">
+        <button type="submit">Update</button>
+      </form>
+      <form class="inline" method="post" action="{{ url_for('item_archive', item_id=i.id) }}">
+        <button type="submit">Archive</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">No menu items.</td></tr>
+  {% endfor %}
+</table>
+<form method="post" action="{{ url_for('item_add') }}">
+  <label>Brand
+    <select name="brand_id">
+      {% for b in brands %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Name <input type="text" name="name"></label>
+  <label>Price (VND) <input type="text" name="price"></label>
+  <button type="submit">Add item</button>
+</form>
+{% endblock %}

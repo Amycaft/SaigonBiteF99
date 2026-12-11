@@ -1,0 +1,64 @@
+{# Author: 524H0002 (AI-assisted) #}
+{% extends "base.html" %}
+{% block content %}
+<h1>Place an order</h1>
+
+<form method="get" action="{{ url_for('order_page') }}">
+  <label>Hub
+    <select name="hub_id">
+      {% for h in hubs %}
+      <option value="{{ h.id }}" {% if h.id == hub_id %}selected{% endif %}>{{ h.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Show menu</button>
+</form>
+
+<form method="post" action="{{ url_for('order_calculate') }}">
+  <input type="hidden" name="hub_id" value="{{ hub_id }}">
+  <table>
+    <tr><th>Item</th><th>Price</th><th>Qty</th></tr>
+    {% for m in menu %}
+    <tr>
+      <td>{{ m.name }} <small>({{ m.brand_name }})</small></td>
+      <td>{{ m.price | vnd }}</td>
+      <td><input type="number" name="qty_{{ m.id }}" min="0" value="{{ form.qty.get(m.id | string, 0) }}"></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">No items available at this hub.</td></tr>
+    {% endfor %}
+  </table>
+  <label>Address <input type="text" name="address" value="{{ form.address }}"></label>
+  <label>Distance (km) <input type="text" name="km" value="{{ form.km }}"></label>
+  <label>Payment
+    <select name="payment">
+      <option value="Cash" {% if form.payment == 'Cash' %}selected{% endif %}>Cash</option>
+      <option value="Online" {% if form.payment == 'Online' %}selected{% endif %}>Online</option>
+    </select>
+  </label>
+  <label>Voucher <input type="text" name="code" value="{{ form.code }}"></label>
+  <button type="submit">Calculate</button>
+</form>
+
+{% if quote %}
+<h2>Price summary</h2>
+<table>
+  <tr><th>Subtotal</th><td>{{ quote.subtotal | vnd }}</td></tr>
+  <tr><th>Delivery fee</th><td>{{ quote.delivery_fee | vnd }}</td></tr>
+  <tr><th>Discount</th><td>{{ quote.discount | vnd }}</td></tr>
+  <tr class="total"><th>Total</th><td>{{ quote.total | vnd }}</td></tr>
+</table>
+<form method="post" action="{{ url_for('order_confirm') }}">
+  <input type="hidden" name="token" value="{{ token }}">
+  <input type="hidden" name="hub_id" value="{{ hub_id }}">
+  <input type="hidden" name="address" value="{{ form.address }}">
+  <input type="hidden" name="km" value="{{ form.km }}">
+  <input type="hidden" name="payment" value="{{ form.payment }}">
+  <input type="hidden" name="code" value="{{ form.code }}">
+  {% for m in menu %}
+  <input type="hidden" name="qty_{{ m.id }}" value="{{ form.qty.get(m.id | string, 0) }}">
+  {% endfor %}
+  <button type="submit">Confirm order</button>
+</form>
+{% endif %}
+{% endblock %}
